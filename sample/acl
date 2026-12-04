@@ -1,0 +1,7 @@
+# Anonymous clients
+topic read sensors/#
+
+user sensor-hall
+topic write sensors/hall/#
+
+pattern readwrite #
