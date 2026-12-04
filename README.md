@@ -55,6 +55,8 @@ sample/upgraded.conf: 1 listener(s), 1 reachable from the network
          listener 1883: anonymous is off and there is no password_file, plugin or certificate login, so every client gets 'not authorised'
 ```
 
+These outputs are from Windows. On Linux and macOS a fresh clone leaves `sample/passwd` world-readable, so you also get a `readable-secrets` finding for it.
+
 A locked-down config:
 
 ```

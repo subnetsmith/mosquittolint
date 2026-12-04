@@ -108,9 +108,13 @@ def test_world_readable_password_file(tmp_path):
     assert ("MEDIUM", "readable-secrets") in got
 
 
-def test_cli_exit_codes(capsys):
+def test_cli_exit_codes(capsys, tmp_path):
     assert main([str(SAMPLE / "mosquitto.conf")]) == 1
-    assert main([str(SAMPLE / "good.conf")]) == 0
+    # Copy the good sample so its password file can be chmod 600 (git checks files out as 644).
+    for name in ("good.conf", "good-passwd", "good-acl"):
+        (tmp_path / name).write_text((SAMPLE / name).read_text())
+    os.chmod(tmp_path / "good-passwd", 0o600)
+    assert main([str(tmp_path / "good.conf")]) == 0
     assert main(["no/such/file.conf"]) == 2
     assert "not a file" in capsys.readouterr().err
 
