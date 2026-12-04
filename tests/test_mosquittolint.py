@@ -11,6 +11,7 @@ SAMPLE = Path(__file__).resolve().parent.parent / "sample"
 def checks(tmp_path, conf, **files):
     for name, text in files.items():
         (tmp_path / name).write_text(text)
+        os.chmod(tmp_path / name, 0o600)  # a real broker's files; 644 would add readable-secrets on Linux
     path = tmp_path / "mosquitto.conf"
     path.write_text(conf)
     findings, _ = lint(str(path))
