@@ -83,9 +83,11 @@ expect "after the suggested fix the plain-text user can log in" yes "$(login 188
 expect "  and so can the hashed user" yes "$(login 1883 -u lamp -P right)"
 expect "  mosquittolint still reports it" no "$(lint plaintext-password)"
 
-if passwd -H argon2id -b $file argon right 2>/dev/null && sudo grep -q argon2id "$dir/passwd"; then
+if why=$(passwd -H argon2id -b $file argon right 2>&1) && sudo grep -q argon2id "$dir/passwd"; then
   start "$conf"
   expect "argon2id user can log in" yes "$(login 1883 -u argon -P right)"
   expect "  mosquittolint calls it plain text" no "$(lint plaintext-password)"
+else
+  echo "skip  argon2id: this image cannot make one ($(echo "$why" | head -1))"
 fi
 exit $failed
