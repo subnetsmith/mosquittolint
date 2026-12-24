@@ -361,14 +361,14 @@ def check_password_file(line, path, _users):
                                f"user '{user}' uses the old SHA-512 hash, which is fast to guess", again))
         elif secret.startswith("$") and secret.count("$") >= 3:
             out.append(Finding("LOW", "unknown-hash", where,
-                               f"user '{user}' has a hash Mosquitto does not know, so this user cannot log in", again))
+                               f"user '{user}' has a hash Mosquitto does not know: 2.0 skips this user, 2.1 does not start", again))
         else:
             # -U hashes every line again, so in a mixed file it breaks the users already hashed.
             fix = f"{again}   (not -U: it would break the users that are already hashed)" if any_hashed \
                 else f"mosquitto_passwd -U {file}"
             out.append(Finding("HIGH", "plaintext-password", where,
-                               f"user '{user}' has a plain-text password; Mosquitto skips the line, "
-                               "so this user cannot log in either", fix))
+                               f"user '{user}' has a plain-text password; Mosquitto 2.0 skips this user, "
+                               "and 2.1 does not start", fix))
     return out
 
 
