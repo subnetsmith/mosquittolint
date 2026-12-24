@@ -88,6 +88,6 @@ if why=$(passwd -H argon2id -b $file argon right 2>&1) && sudo grep -q argon2id 
   expect "argon2id user can log in" yes "$(login 1883 -u argon -P right)"
   expect "  mosquittolint calls it plain text" no "$(lint plaintext-password)"
 else
-  echo "skip  argon2id: this image cannot make one ($(echo "$why" | head -1))"
+  echo "skip  argon2id: this image cannot make one ($(echo "$why" | tail -1))"
 fi
 exit $failed

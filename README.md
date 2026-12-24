@@ -108,6 +108,6 @@ An MQTT broker often controls lights, locks and heating (Home Assistant, Zigbee2
 - On 2.1, an option set to its default value before the first `listener` line may also open port 1883; this is not reported.
 - It cannot see what a login plugin allows. That includes the dynamic security plugin.
 - Does not check that certificate files exist or are valid, and does not see a port given on the command line (`mosquitto -p`).
-- The `chown` fix uses the `mosquitto` group. In the Docker image, use `1883` instead.
+- The `chown` fix uses the `mosquitto` group; in the Docker image, use `1883` instead. With these permissions `mosquitto_passwd` on 2.1 may warn about the group of the file. 2.0 and 2.1 both still load it.
 - Does not connect to the broker or change any file. File permission checks only run on Linux and macOS.
 - Unknown options are not reported, because Mosquitto itself refuses to start on them.
