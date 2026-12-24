@@ -15,9 +15,9 @@ ready() {  # wait until the broker has logged "running" $1 times, 5 seconds at m
     sleep 0.1
   done
 }
-restart() {
-  local n; n=$(docker logs mq 2>&1 | grep -c ' running')
-  docker restart -t 2 mq >/dev/null; ready $((n + 1))
+passwd() {  # mosquitto_passwd in its own container: 2.1 may be stopped by a bad line
+  docker run --rm -v "$dir:/mosquitto/config" --entrypoint mosquitto_passwd "$image" "$@"
+  secure
 }
 secure() {  # the permissions the readable-secrets fix gives; 1883 is the mosquitto group in the image
   sudo chown root:1883 "$dir/passwd" && sudo chmod 640 "$dir/passwd"
@@ -58,30 +58,33 @@ start 'allow_anonymous true\ninclude_dir /mosquitto/config/conf.d\n'
 expect "an included file starts outside the listener of the file before" yes "$(login 1883)"
 expect "  mosquittolint says so" yes "$(lint extra-listener)"
 
+conf='listener 1883\npassword_file /mosquitto/config/passwd\n'
+file=/mosquitto/config/passwd
 echo 'phone:hunter2' | sudo tee "$dir/passwd" >/dev/null
-secure
-start 'listener 1883\npassword_file /mosquitto/config/passwd\n'
-docker exec mq mosquitto_passwd -b /mosquitto/config/passwd lamp right
-echo "note  mosquitto_passwd left the file as: $(sudo stat -c '%U:%G %a' "$dir/passwd")"
-secure; restart
-expect "hashed user can log in" yes "$(login 1883 -u lamp -P right)"
+passwd -b $file lamp right
+sudo cp "$dir/passwd" "$dir/passwd.mixed"
+start "$conf"
+case $image in
+  *:2.0*) expect "2.0 starts with a plain-text line, and hashed users can log in" yes "$(login 1883 -u lamp -P right)" ;;
+  *) expect "2.1 starts with a plain-text line" no "$(docker inspect -f '{{.State.Running}}' mq | sed 's/true/yes/;s/false/no/')" ;;
+esac
 expect "plain-text user can log in" no "$(login 1883 -u phone -P hunter2)"
 expect "  mosquittolint reports the plain-text user" yes "$(lint plaintext-password)"
 
-sudo cp "$dir/passwd" "$dir/passwd.mixed"
-docker exec mq mosquitto_passwd -U /mosquitto/config/passwd
-secure; restart
-expect "after -U on a mixed file the hashed user can still log in" no "$(login 1883 -u lamp -P right)"
+passwd -U $file
+start "$conf"
+expect "after -U on a mixed file the plain-text user can log in" yes "$(login 1883 -u phone -P hunter2)"
+expect "  but the hashed user is locked out" no "$(login 1883 -u lamp -P right)"
 
 sudo cp "$dir/passwd.mixed" "$dir/passwd"
-docker exec mq mosquitto_passwd -b /mosquitto/config/passwd phone hunter2
-secure; restart
+passwd -b $file phone hunter2
+start "$conf"
 expect "after the suggested fix the plain-text user can log in" yes "$(login 1883 -u phone -P hunter2)"
 expect "  and so can the hashed user" yes "$(login 1883 -u lamp -P right)"
 expect "  mosquittolint still reports it" no "$(lint plaintext-password)"
 
-if docker exec mq mosquitto_passwd -H argon2id -b /mosquitto/config/passwd argon right 2>/dev/null; then
-  secure; restart
+if passwd -H argon2id -b $file argon right 2>/dev/null && sudo grep -q argon2id "$dir/passwd"; then
+  start "$conf"
   expect "argon2id user can log in" yes "$(login 1883 -u argon -P right)"
   expect "  mosquittolint calls it plain text" no "$(lint plaintext-password)"
 fi

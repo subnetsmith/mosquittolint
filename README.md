@@ -96,7 +96,7 @@ An MQTT broker often controls lights, locks and heating (Home Assistant, Zigbee2
 - Groups options under the `listener` they follow. Without `per_listener_settings true`, security options like `allow_anonymous` apply to every listener wherever they are written.
 - Options such as `certfile` or `max_connections` written before the first `listener` line make Mosquitto open one more listener on port 1883. The tool adds that listener and checks it like the others.
 - A listener counts as reachable from the network unless it is bound to a loopback address or is a Unix socket. A listener that asks for a client certificate or key is not counted as open to strangers.
-- Reads the password file and flags lines that are not hashed. It never prints a password. The fix is `mosquitto_passwd -U` only when no line is hashed yet: on a mixed file, `-U` hashes the hashes again and locks those users out.
+- Reads the password file and flags lines that are not hashed: Mosquitto 2.0 skips those users and 2.1 refuses to start. It never prints a password. The fix is `mosquitto_passwd -U` only when no line is hashed yet: on a mixed file, `-U` hashes the hashes again and locks those users out.
 - Reads the ACL file: lines before the first `user` apply to anonymous clients, `pattern` lines apply to everyone, and `topic #` with no access word means read and write.
 - For bridges, checks that the login uses TLS and that the remote name is checked.
 - The rules come from Mosquitto's source and manual. `tests/real-broker.sh` starts real 2.0 and 2.1 brokers in CI and checks that they behave the way this tool says.
