@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mosquittolint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Check a Mosquitto MQTT broker config for open listeners, cleartext passwords and wide-open ACLs"
 readme = "README.md"
 license = {text = "MIT"}
