@@ -106,7 +106,7 @@ An MQTT broker often controls lights, locks and heating (Home Assistant, Zigbee2
 - Assumes Mosquitto 2.x. On 1.x, anonymous clients are allowed unless another security option is set.
 - `$argon2id$` hashes need Mosquitto 2.1; the tool does not know which version you run.
 - On 2.1, an option set to its default value before the first `listener` line may also open port 1883; this is not reported.
-- It cannot see what a login plugin allows. That includes the dynamic security plugin and the one in the Home Assistant add-on.
+- It cannot see what a login plugin allows. That includes the dynamic security plugin.
 - Does not check that certificate files exist or are valid, and does not see a port given on the command line (`mosquitto -p`).
 - The `chown` fix uses the `mosquitto` group. In the Docker image, use `1883` instead.
 - Does not connect to the broker or change any file. File permission checks only run on Linux and macOS.
