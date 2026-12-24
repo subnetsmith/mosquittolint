@@ -12,3 +12,16 @@ jobs:
           python-version: '3.13'
       - run: pip install . pytest
       - run: pytest
+  real-broker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['eclipse-mosquitto:2.0', 'eclipse-mosquitto:2.1-alpine']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install .
+      - run: tests/real-broker.sh ${{ matrix.image }}
